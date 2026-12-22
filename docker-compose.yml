@@ -1,0 +1,16 @@
+# Optional PostgreSQL for production-like local runs. The template defaults to
+# SQLite; see README.md for the Prisma provider switch.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:

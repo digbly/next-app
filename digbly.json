@@ -1,0 +1,8 @@
+{
+  "$schema": "https://digbly.com/schema/digbly.json",
+  "version": 1,
+  "runtime": "auto",
+  "database": {
+    "engine": "sqlite"
+  }
+}
