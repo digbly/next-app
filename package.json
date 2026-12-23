@@ -2,6 +2,7 @@
   "name": "next-app",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "pnpm@10.15.0",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && prisma migrate deploy && prisma db seed && next build",
@@ -41,5 +42,13 @@
   },
   "prisma": {
     "seed": "node prisma/seed.mjs"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
   }
 }

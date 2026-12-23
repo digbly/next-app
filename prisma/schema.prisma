@@ -1,13 +1,12 @@
-// SQLite keeps the starter zero-config for local previews. To use PostgreSQL,
-// change `provider` to "postgresql", point DATABASE_URL at the server and run a
-// fresh migration. See README.md.
+// The project targets MySQL/MariaDB. Point DATABASE_URL at the server
+// (mysql://user:pass@host:3306/db) and apply the migrations in prisma/migrations.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -33,7 +32,7 @@ model AuditLog {
   action     String
   targetType String?
   targetId   String?
-  metadata   String?
+  metadata   String?  @db.Text
   ip         String?
   createdAt  DateTime @default(now())
   actor      User?    @relation("Actor", fields: [actorId], references: [id], onDelete: SetNull)

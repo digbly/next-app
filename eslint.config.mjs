@@ -5,7 +5,7 @@ import nextTypescript from 'eslint-config-next/typescript'
 const config = [
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores(['.next/**', 'node_modules/**', 'next-env.d.ts', 'prisma/dev.db*']),
+  globalIgnores(['.next/**', 'node_modules/**', 'next-env.d.ts']),
 ]
 
 export default config

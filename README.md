@@ -1,16 +1,16 @@
 # Next.js admin starter
 
 App Router project with email/password authentication, role-based admin
-console, audit logging, and system settings. It runs with SQLite out of the
-box, so a fresh workspace can start the preview without provisioning a
-database.
+console, audit logging, and system settings. It runs on MySQL/MariaDB through
+Prisma, and the project is managed with pnpm.
 
 ## Quick start
 
 ```bash
-npm install
-npm run setup   # prisma generate + migrate deploy + seed
-npm run dev
+pnpm install
+docker compose up -d db   # optional local MySQL/MariaDB
+pnpm run setup            # prisma generate + migrate deploy + seed
+pnpm run dev
 ```
 
 Open http://localhost:3000 and sign in with the seed account:
@@ -25,15 +25,15 @@ overwrites an existing account.
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Start Next.js in development |
-| `npm run build` | Generate Prisma, apply migrations, seed, then build |
-| `npm run start` | Start the production server (`PORT`/`HOSTNAME` supported) |
-| `npm run setup` | Prepare the database without building |
-| `npm run lint` | ESLint (Next.js config) |
-| `npm run typecheck` | TypeScript without emitting |
-| `npm test` | Vitest unit tests for pure helpers |
-| `npm run db:migrate` | Create a development migration |
-| `npm run db:studio` | Open Prisma Studio |
+| `pnpm run dev` | Start Next.js in development |
+| `pnpm run build` | Generate Prisma, apply migrations, seed, then build |
+| `pnpm run start` | Start the production server (`PORT`/`HOSTNAME` supported) |
+| `pnpm run setup` | Prepare the database without building |
+| `pnpm run lint` | ESLint (Next.js config) |
+| `pnpm run typecheck` | TypeScript without emitting |
+| `pnpm test` | Vitest unit tests for pure helpers |
+| `pnpm run db:migrate` | Create a development migration |
+| `pnpm run db:studio` | Open Prisma Studio |
 
 ## What is included
 
@@ -71,7 +71,7 @@ tests/                         Vitest unit tests
 ## Environment
 
 ```dotenv
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="mysql://app:app@127.0.0.1:3306/app"
 AUTH_SECRET="generate-with-openssl-rand-base64-32"
 AUTH_TRUST_HOST=true
 ADMIN_EMAIL="admin@example.com"
@@ -84,31 +84,39 @@ Auth.js builds redirect URLs from the forwarded host.
 
 ## Run inside Project Builder
 
-The preview runs `npm ci --ignore-scripts`, `npm run build`, then `npm start`
-with `PORT` and `HOSTNAME` already set. The build script generates the Prisma
-client before `next build`, which is why it works even though install scripts
-are skipped. SQLite lives at `prisma/dev.db` and is git-ignored.
+The preview runs `pnpm install --ignore-scripts` (or `pnpm install` when the
+platform installs on its own), `pnpm run build`, then `pnpm start` with `PORT`
+and `HOSTNAME` already set. The build script generates the Prisma client
+before `next build`, which is why it works even though install scripts are
+skipped. The database is MySQL/MariaDB; `digbly.json` declares
+`"engine": "mariadb"`, so the platform provisions it and injects
+`DATABASE_URL` on the first preview start.
 
-## Switching to PostgreSQL
+## Switching from SQLite
 
-1. Change `provider` to `"postgresql"` in `prisma/schema.prisma`.
-2. Set `DATABASE_URL="postgresql://app:app@127.0.0.1:5432/app?schema=public"`.
-3. Start the optional database: `docker compose up -d db`.
-4. Remove the SQLite migration folder and create a fresh Postgres migration:
-   `npm run db:migrate -- --name init`.
-5. Run `npm run setup`.
+The Prisma datasource was switched from `sqlite` to `mysql`, and the old
+SQLite migration was replaced by a fresh MySQL migration in
+`prisma/migrations/20261223000000_init`. The `User`, `AuditLog`, and
+`SystemSetting` models keep the same shape, with `AuditLog.metadata` typed as
+`TEXT` for MySQL and case-insensitive `contains` filters on the admin search
+pages.
 
-Project Builder can also provide a per-project Postgres database from its
-Database tab; copy the generated `DATABASE_URL` into `.env`.
+1. Set `DATABASE_URL="mysql://app:app@127.0.0.1:3306/app"`.
+2. Start the optional database: `docker compose up -d db`.
+3. Run `pnpm run setup` (or `pnpm exec prisma migrate deploy` then
+   `pnpm exec prisma db seed`).
+
+Project Builder can also provide a per-project MariaDB/MySQL database from its
+Database tab; the platform injects `DATABASE_URL` and the app reads it from the
+environment.
 
 ## Project Builder configuration
 
 `digbly.json` is this project's preview config (the platform's
-`vercel.json`). It ships with `"database": {"engine": "sqlite"}`, so the preview
-leaves Prisma alone; declare `"engine": "postgres"` (or `"mariadb"`) there to
-have the platform create and inject the database on the first preview start.
-Other keys can force the runtime, pick a loopback port, replace the build/start
-commands and add non-secret environment values. The platform repository's
+`vercel.json`). It ships with `"database": {"engine": "mariadb"}`, so the
+preview asks the platform to create and inject the MySQL/MariaDB database on
+the first preview start. Other keys can force the runtime, pick a loopback port,
+replace the build/start commands and add non-secret environment values. The platform repository's
 `docs/project-config.md` documents the full schema. The file's `$schema` points
 at `https://digbly.com/schema/digbly.json`, so editors validate and complete it
 while you edit.
