@@ -112,8 +112,7 @@ environment.
 
 ## Project Builder configuration
 
-`digbly.json` is this project's preview config (the platform's
-`vercel.json`). It ships with `"database": {"engine": "mariadb"}`, so the
+`digbly.json` is this project's preview config. It ships with `"database": {"engine": "mariadb"}`, so the
 preview asks the platform to create and inject the MySQL/MariaDB database on
 the first preview start. Other keys can force the runtime, pick a loopback port,
 replace the build/start commands and add non-secret environment values. The platform repository's
